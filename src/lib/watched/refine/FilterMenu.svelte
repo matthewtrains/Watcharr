@@ -236,10 +236,15 @@
 		}
 	}
 
-	/* Each row is ~38px (14px text + 8px padding top/bottom), so ~3 rows. */
+	/*
+	 * Each row is ~38px (14px text + 8px padding top/bottom), so 116px is ~3 rows.
+	 * flex-shrink: 0 is needed because the menu is a column flexbox with a
+	 * max-height, which otherwise squashes these lists.
+	 */
 	.genre-list {
 		display: flex;
 		flex-flow: column;
+		flex: 0 0 auto;
 		max-height: 116px;
 		overflow-y: auto;
 	}
@@ -247,6 +252,7 @@
 	.scroll-list {
 		display: flex;
 		flex-flow: column;
+		flex: 0 0 auto;
 		max-height: 150px;
 		overflow-y: auto;
 	}
@@ -276,7 +282,7 @@
 		flex-flow: row;
 		align-items: center;
 		gap: 5px;
-
+	
 		span {
 			margin-right: auto;
 			font-size: 14px;
