@@ -1,14 +1,33 @@
 <script lang="ts">
+	import { onMount } from "svelte";
 	import tooltip from "@/lib/actions/tooltip";
 	import Icon from "@/lib/Icon.svelte";
 	import Menu, { type MenuConfig } from "@/lib/Menu.svelte";
 	import SwitchTri from "@/lib/SwitchTri.svelte";
+	import { req } from "@/lib/util/api";
 	import { store, clearActiveFilters } from "@/store.svelte";
 	import type { Filters } from "@/types";
 
 	interface Props extends Pick<MenuConfig, "trackEl"> {}
 
 	let { trackEl }: Props = $props();
+
+	interface FilterOptions {
+		years: number[];
+		genres: string[];
+	}
+
+	// Years and genres that exist in the users list.
+	let options = $state<FilterOptions>({ years: [], genres: [] });
+
+	onMount(async () => {
+		try {
+			const o = await req.get<FilterOptions>("/library/filter-options");
+			options = { years: o?.years ?? [], genres: o?.genres ?? [] };
+		} catch (err) {
+			console.error("FilterMenu: Failed to get filter options!", err);
+		}
+	});
 
 	function filterClicked(type: Exclude<keyof Filters, "meta">, f: string) {
 		if (store.activeFilters[type]?.includes(f)) {
@@ -18,6 +37,15 @@
 		} else {
 			store.activeFilters[type] = [...store.activeFilters[type], f];
 		}
+		store.activeFilters = store.activeFilters;
+		window.scrollTo({ top: 0 });
+	}
+
+	function listFilterClicked(kind: "year" | "genre", v: string) {
+		const cur = store.activeFilters[kind] ?? [];
+		store.activeFilters[kind] = cur.includes(v)
+			? cur.filter((a) => a !== v)
+			: [...cur, v];
 		store.activeFilters = store.activeFilters;
 		window.scrollTo({ top: 0 });
 	}
@@ -104,6 +132,32 @@
 	>
 		dropped
 	</button>
+	{#if options.genres.length > 0}
+		<h4 class="norm sm-caps">genre</h4>
+		<div class="scroll-list">
+			{#each options.genres as g (g)}
+				<button
+					class={`plain ${store.activeFilters.genre?.includes(g) ? "on" : ""}`}
+					onclick={() => listFilterClicked("genre", g)}
+				>
+					{g}
+				</button>
+			{/each}
+		</div>
+	{/if}
+	{#if options.years.length > 0}
+		<h4 class="norm sm-caps">year</h4>
+		<div class="scroll-list">
+			{#each options.years as y (y)}
+				<button
+					class={`plain ${store.activeFilters.year?.includes(String(y)) ? "on" : ""}`}
+					onclick={() => listFilterClicked("year", String(y))}
+				>
+					{y}
+				</button>
+			{/each}
+		</div>
+	{/if}
 	<h4 class="norm sm-caps">meta</h4>
 	<div class="meta-filter">
 		<div class="tri">
@@ -179,6 +233,13 @@
 				BlinkMacSystemFont;
 			font-size: 18px;
 		}
+	}
+
+	.scroll-list {
+		display: flex;
+		flex-flow: column;
+		max-height: 150px;
+		overflow-y: auto;
 	}
 
 	.type-filter {

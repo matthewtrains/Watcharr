@@ -16,6 +16,15 @@ import { toggleTheme } from "./lib/util/theme";
 
 type ActiveSort = [Sorts, string | undefined] | [];
 
+/**
+ * Filters, plus the release year and genre filters.
+ * Years are kept as strings (eg "2026") so they work like the other filters.
+ */
+export type ActiveFilters = Filters & {
+	year: string[];
+	genre: string[];
+};
+
 export const defaultSort: ActiveSort = [Sorts.DateAdded, "DOWN"];
 
 interface Store {
@@ -23,7 +32,7 @@ interface Store {
 	userSettings: UserSettings | undefined;
 	notifications: Notification[];
 	activeSort: ActiveSort;
-	activeFilters: Filters;
+	activeFilters: ActiveFilters;
 	sortAndFiltersForQueryParams: object;
 	appTheme: Theme;
 	importedList:
@@ -54,7 +63,7 @@ interface Store {
 const _store: Store = $state({
 	notifications: [],
 	activeSort: defaultSort,
-	activeFilters: { type: [], status: [], meta: {} },
+	activeFilters: { type: [], status: [], year: [], genre: [], meta: {} },
 	appTheme: "system",
 	sortAndFiltersForQueryParams: {},
 	importedList: undefined,
@@ -83,6 +92,14 @@ const updateSortAndFiltersForQueryParams = () => {
 			const s = store.activeFilters?.status?.join(",");
 			if (s) {
 				qp["status"] = s;
+			}
+			const y = store.activeFilters?.year?.join(",");
+			if (y) {
+				qp["year"] = y;
+			}
+			const g = store.activeFilters?.genre?.join(",");
+			if (g) {
+				qp["genre"] = g;
 			}
 			// TriSwitch filters need explicit `false` check as to not count
 			// `undefined` (unset).
@@ -136,6 +153,8 @@ export const store = {
 			this.activeFilters &&
 			(this.activeFilters.status?.length > 0 ||
 				this.activeFilters.type?.length > 0 ||
+				this.activeFilters.year?.length > 0 ||
+				this.activeFilters.genre?.length > 0 ||
 				Object.keys(this.activeFilters.meta).length > 0)
 		);
 	},
@@ -250,7 +269,13 @@ export const clearAllStores = () => {
 };
 
 export const clearActiveFilters = () => {
-	store.activeFilters = { type: [], status: [], meta: {} };
+	store.activeFilters = {
+		type: [],
+		status: [],
+		year: [],
+		genre: [],
+		meta: {},
+	};
 };
 
 if (browser) {
@@ -324,6 +349,22 @@ function rehydrateStoreActiveFilters() {
 			restored.status.length > 0
 		) {
 			store.activeFilters.status = restored.status;
+		}
+		// Restore year filter
+		if (
+			"year" in restored &&
+			Array.isArray(restored.year) &&
+			restored.year.length > 0
+		) {
+			store.activeFilters.year = restored.year;
+		}
+		// Restore genre filter
+		if (
+			"genre" in restored &&
+			Array.isArray(restored.genre) &&
+			restored.genre.length > 0
+		) {
+			store.activeFilters.genre = restored.genre;
 		}
 		// Restore meta filters
 		if (

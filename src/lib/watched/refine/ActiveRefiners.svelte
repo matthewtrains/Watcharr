@@ -42,6 +42,13 @@
 		{/each}
 	{/if}
 
+	{#each store.activeFilters.year ?? [] as y (y)}
+		<Chip body={y} bg="success" icon={filterIcon} />
+	{/each}
+	{#each store.activeFilters.genre ?? [] as g (g)}
+		<Chip body={g} bg="success" icon={filterIcon} />
+	{/each}
+
 	{#if store.activeFilters.meta}
 		{#if store.activeFilters.meta.thoughts != undefined}
 			<Chip

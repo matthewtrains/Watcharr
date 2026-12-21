@@ -1,0 +1,69 @@
+# Builds the fork's Docker image and publishes it to GitHub Container Registry
+# (ghcr.io/<your-user>/watcharr). Uses the built-in GITHUB_TOKEN, so no extra
+# secrets are needed.
+#
+# Tags published:
+#   - branch name (eg `stats-and-filters`)
+#   - short commit sha (eg `sha-a1b2c3d`)
+#   - `latest` for this fork's feature branch and the default branch
+#
+# Add `linux/arm64` to `platforms` below if you also run on ARM (slower build).
+
+name: Publish Docker Image (fork)
+
+on:
+  push:
+    branches:
+      - stats-and-filters
+      - master
+  workflow_dispatch:
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v7.0.0
+
+      - name: Lowercase image name
+        id: img
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.2.0
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4.4.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata (tags, labels)
+        id: meta
+        uses: docker/metadata-action@v6.2.0
+        with:
+          images: ${{ steps.img.outputs.name }}
+          flavor: |
+            latest=false
+          tags: |
+            type=ref,event=branch
+            type=sha,format=short
+            type=raw,value=latest,enable=${{ github.ref_name == 'stats-and-filters' || github.ref_name == github.event.repository.default_branch }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v7.3.0
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

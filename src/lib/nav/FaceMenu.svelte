@@ -32,6 +32,10 @@
 		goto(resolve("/profile"));
 	}
 
+	function stats() {
+		goto(resolve("/stats"));
+	}
+
 	function settings() {
 		goto(resolve("/settings"));
 	}
@@ -83,6 +87,7 @@
 		<h5 title={user.username}>Hi {user.username}!</h5>
 	{/if}
 	<button class="plain" onclick={() => profile()}>Profile</button>
+	<button class="plain" onclick={() => stats()}>Stats</button>
 	{#if !store.userSettings?.private}
 		<button class="plain" onclick={() => shareWatchedList()}>Share List</button>
 	{/if}
