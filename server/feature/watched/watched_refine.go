@@ -106,6 +106,43 @@ func refineFilterRated(db *gorm.DB, b *bool) {
 	db.Where("watcheds.rating IS NULL OR watcheds.rating = 0")
 }
 
+// Applies 'Year' filter (release year is any of the given years).
+func refineFilterYear(db *gorm.DB, years []int) {
+	if len(years) <= 0 {
+		return
+	}
+	slog.Debug("watchedRefine: Filter year.", "years", years)
+	db.Where(
+		"CAST(substr(COALESCE(`Content`.`release_date`, `Game`.`release_date`, `Book`.`release_date`), 1, 4) AS INTEGER) IN ?",
+		years,
+	)
+}
+
+// Applies 'Genre' filter (has any of the given genres).
+// Only movies and shows have genres stored.
+func refineFilterGenre(db *gorm.DB, genres []string) {
+	if len(genres) <= 0 {
+		return
+	}
+	esc := strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
+	qstr := []string{}
+	astr := []any{}
+	for _, g := range genres {
+		g = strings.TrimSpace(g)
+		if g == "" {
+			continue
+		}
+		qstr = append(qstr, "Content.genres LIKE ? ESCAPE '\\'")
+		astr = append(astr, "%,"+esc.Replace(g)+",%")
+	}
+	if len(qstr) == 0 {
+		return
+	}
+	q := strings.Join(qstr, " OR ")
+	slog.Debug("watchedRefine: Filter genre.", "q", q, "astr", astr)
+	db.Where(q, astr...)
+}
+
 // Applies sorts to list.
 // Takes in userId of user who owns the list we are sorting, since some sorts
 // may require it for subqueries (eg LastFinished).
@@ -210,6 +247,8 @@ func watchedRefineFilter(
 		refineFilterStatus(db, wr.FilterStatus, userSettings)
 		refineFilterThoughts(db, wr.FilterThoughts)
 		refineFilterRated(db, wr.FilterRated)
+		refineFilterYear(db, wr.FilterYear)
+		refineFilterGenre(db, wr.FilterGenre)
 		return db
 	}
 }

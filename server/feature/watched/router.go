@@ -35,6 +35,9 @@ func (r *Router) AddRoutes() {
 	// TODO Move add/delete watched from tag to the `tag` package (the service code is there so the route may as well be under there, also avoids a circular dep).
 	watched.POST(":id/tag/:tagId", r.AddWatchedToTag)
 	watched.DELETE(":id/tag/:tagId", r.DeleteWatchedFromTag)
+
+	// Library stats + filter options (see watched_stats.go).
+	r.addStatsRoutes()
 }
 
 // Get our (logged in user) watched list.

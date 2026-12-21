@@ -48,6 +48,10 @@ type WatchedGetPageRequest struct {
 	FilterThoughts *bool `form:"thoughts"`
 	// Has a rating.
 	FilterRated *bool `form:"rated"`
+	// Release year is any of these (eg year=2020,2021).
+	FilterYear []int `form:"year" collection_format:"csv"`
+	// Has any of these genres (eg genre=Thriller,Crime).
+	FilterGenre []string `form:"genre" collection_format:"csv"`
 	// Is in this tag id.
 	Tag uint `form:"tag"`
 }
