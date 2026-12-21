@@ -134,7 +134,8 @@
 	</button>
 	{#if options.genres.length > 0}
 		<h4 class="norm sm-caps">genre</h4>
-		<div class="scroll-list">
+		<!-- No inner scroll: the whole menu scrolls, so every genre is reachable. -->
+		<div class="genre-list">
 			{#each options.genres as g (g)}
 				<button
 					class={`plain ${store.activeFilters.genre?.includes(g) ? "on" : ""}`}
@@ -233,6 +234,11 @@
 				BlinkMacSystemFont;
 			font-size: 18px;
 		}
+	}
+
+	.genre-list {
+		display: flex;
+		flex-flow: column;
 	}
 
 	.scroll-list {

@@ -79,6 +79,36 @@
 		</button>
 	</div>
 
+	<!-- STATS -->
+	<div>
+		<button
+			class="plain other stats"
+			onclick={() => goto(resolve("/stats"))}
+			use:tooltip={{ text: "Stats", pos: "bot" }}
+		>
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				viewBox="0 0 512 512"
+				width="24"
+				height="24"
+				aria-label="Stats"
+			>
+				<path
+					d="M104 496H72a24 24 0 01-24-24V328a24 24 0 0124-24h32a24 24 0 0124 24v144a24 24 0 01-24 24z"
+				/>
+				<path
+					d="M216 496h-32a24 24 0 01-24-24V40a24 24 0 0124-24h32a24 24 0 0124 24v432a24 24 0 01-24 24z"
+				/>
+				<path
+					d="M328 496h-32a24 24 0 01-24-24V232a24 24 0 0124-24h32a24 24 0 0124 24v240a24 24 0 01-24 24z"
+				/>
+				<path
+					d="M440 496h-32a24 24 0 01-24-24V120a24 24 0 0124-24h32a24 24 0 0124 24v352a24 24 0 01-24 24z"
+				/>
+			</svg>
+		</button>
+	</div>
+
 	<!-- FOLLOWING -->
 	<div
 		{@attach followingMenuShown &&
