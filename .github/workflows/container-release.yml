@@ -23,6 +23,9 @@ env:
 
 jobs:
   release-images:
+    # Upstream only: this pushes to the official Docker Hub repo. Forks use
+    # docker-publish.yml instead.
+    if: github.repository == 'sbondCo/Watcharr'
     runs-on: ubuntu-latest
 
     permissions:
