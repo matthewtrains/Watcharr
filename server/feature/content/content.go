@@ -93,10 +93,13 @@ type Service struct {
 }
 
 func NewService(db *gorm.DB, tmdb *tmdb.TMDB) *Service {
-	return &Service{
+	s := &Service{
 		db,
 		tmdb,
 	}
+	// Slowly fills in genres for content that doesn't have them yet.
+	s.StartGenreBackfill()
+	return s
 }
 
 // onlyUpdate - If we should only update existing row if exists, or false to create/update if not exist.
@@ -133,6 +136,7 @@ func (s *Service) saveContent(c *entity.Content, onlyUpdate bool) error {
 				"runtime",
 				"number_of_episodes",
 				"number_of_seasons",
+				"genres",
 			}),
 		}).Create(&c)
 		if res.Error != nil {
@@ -175,6 +179,10 @@ func (s *Service) CacheContentShow(
 	if len(content.EpisodeRunTime) > 0 {
 		runtime = uint32(content.EpisodeRunTime[0])
 	}
+	genres := make([]string, 0, len(content.Genres))
+	for _, g := range content.Genres {
+		genres = append(genres, g.Name)
+	}
 
 	c := entity.Content{
 		TmdbID:           content.ID,
@@ -190,6 +198,7 @@ func (s *Service) CacheContentShow(
 		Runtime:          runtime,
 		NumberOfEpisodes: content.NumberOfEpisodes,
 		NumberOfSeasons:  content.NumberOfSeasons,
+		Genres:           genreString(genres),
 	}
 
 	err = s.saveContent(&c, onlyUpdate)
@@ -214,6 +223,10 @@ func (s *Service) CacheContentMovie(
 	if err != nil {
 		slog.Error("Failed to parse movie release date", "error", err)
 	}
+	genres := make([]string, 0, len(content.Genres))
+	for _, g := range content.Genres {
+		genres = append(genres, g.Name)
+	}
 
 	c := entity.Content{
 		TmdbID:      content.ID,
@@ -230,6 +243,7 @@ func (s *Service) CacheContentMovie(
 		Budget:      content.Budget,
 		Revenue:     content.Revenue,
 		Runtime:     content.Runtime,
+		Genres:      genreString(genres),
 	}
 
 	err = s.saveContent(&c, onlyUpdate)

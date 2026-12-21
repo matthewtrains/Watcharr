@@ -46,6 +46,10 @@ type Content struct {
 	Runtime          uint32      `json:"runtime"`
 	NumberOfEpisodes uint32      `json:"numberOfEpisodes"`
 	NumberOfSeasons  uint32      `json:"numberOfSeasons"`
+	// Genre names wrapped in commas, eg ",Mystery,Thriller,Crime,".
+	// Empty string means genres haven't been fetched yet. ",," means
+	// fetched, but TMDB has no genres for it.
+	Genres string `json:"-"`
 }
 
 // NOTE: Can return empty string, so use only when we know that a valid option
