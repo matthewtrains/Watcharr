@@ -134,7 +134,7 @@
 	</button>
 	{#if options.genres.length > 0}
 		<h4 class="norm sm-caps">genre</h4>
-		<!-- No inner scroll: the whole menu scrolls, so every genre is reachable. -->
+		<!-- Shows ~3 rows, scroll for the rest. -->
 		<div class="genre-list">
 			{#each options.genres as g (g)}
 				<button
@@ -236,9 +236,12 @@
 		}
 	}
 
+	/* Each row is ~38px (14px text + 8px padding top/bottom), so ~3 rows. */
 	.genre-list {
 		display: flex;
 		flex-flow: column;
+		max-height: 116px;
+		overflow-y: auto;
 	}
 
 	.scroll-list {
