@@ -173,8 +173,8 @@
 				{/if}
 				{#if stats.genresMissing > 0}
 					<p class="note">
-						Genres are still loading for {stats.genresMissing} titles. A few are
-						fetched every hour, or open a title to load it right away.
+						Genres are still loading for {stats.genresMissing} titles. A few are fetched
+						every hour, or open a title to load it right away.
 					</p>
 				{/if}
 			</section>

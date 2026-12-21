@@ -282,7 +282,7 @@
 		flex-flow: row;
 		align-items: center;
 		gap: 5px;
-	
+
 		span {
 			margin-right: auto;
 			font-size: 14px;

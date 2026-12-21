@@ -26,9 +26,9 @@ type statTop struct {
 }
 
 type LibraryStats struct {
-	Total        int         `json:"total"`
-	ByType       []statCount `json:"byType"`
-	ByStatus     []statCount `json:"byStatus"`
+	Total    int         `json:"total"`
+	ByType   []statCount `json:"byType"`
+	ByStatus []statCount `json:"byStatus"`
 	// Movies and shows only.
 	ByYear  []statCount `json:"byYear"`
 	ByGenre []statCount `json:"byGenre"`

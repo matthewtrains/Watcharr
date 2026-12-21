@@ -83,6 +83,7 @@
 	<div>
 		<button
 			class="plain other stats"
+			aria-label="Stats"
 			onclick={() => goto(resolve("/stats"))}
 			use:tooltip={{ text: "Stats", pos: "bot" }}
 		>
@@ -91,7 +92,7 @@
 				viewBox="0 0 512 512"
 				width="24"
 				height="24"
-				aria-label="Stats"
+				aria-hidden="true"
 			>
 				<path
 					d="M104 496H72a24 24 0 01-24-24V328a24 24 0 0124-24h32a24 24 0 0124 24v144a24 24 0 01-24 24z"
